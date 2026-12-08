@@ -1,0 +1,37 @@
+
+name: Deploy Slashifytech Strapi
+
+on:
+  push:
+    branches:
+      - production
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy Strapi to VPS
+        uses: appleboy/ssh-action@v1.2.2
+        with:
+          host: 200.97.176.13
+          username: root
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script: |
+            set -e
+
+            cd /root/slashifytech-strapi-manager
+
+            git pull --ff-only origin production
+
+            export NVM_DIR="/root/.nvm"
+            source "$NVM_DIR/nvm.sh"
+            nvm use 22.23.5
+
+            npm install
+
+            npm run build
+
+            pm2 restart strapi --update-env
+
+            pm2 save
